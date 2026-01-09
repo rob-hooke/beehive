@@ -10,6 +10,7 @@ apt.packages(
     name='Install Python packages',
     packages=['python3', 'python3-pip'],
     update=True,
+    _sudo=True,
 )
 
 # Install Python libraries for banner (on the Pi)
@@ -19,21 +20,13 @@ server.shell(
     commands=['pip3 install --break-system-packages rich psutil'],
 )
 
-# Create files directory if it doesn't exist
-files.directory(
-    name='Ensure /usr/local/bin exists',
-    path='/usr/local/bin',
-    present=True,
-)
-
 # Deploy banner script to Pi
 files.put(
     name='Deploy banner script',
     src='files/banner.py',
     dest='/usr/local/bin/banner.py',
     mode='755',
-    user='root',
-    group='root',
+    _sudo=True,
 )
 
 # Add banner to bashrc for SSH login display

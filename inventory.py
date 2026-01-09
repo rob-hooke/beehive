@@ -1,6 +1,7 @@
 """
 Pyinfra inventory for Beehive Raspberry Pi deployment.
 Reads target host from .env file.
+Uses SSH config file for reliable authentication.
 """
 
 import os
@@ -10,15 +11,9 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # Get target host from environment variable
-beehive_host = os.getenv('BEEHIVE_HOST', 'hooke@10.0.0.150')
-ssh_key = os.getenv('BEEHIVE_SSH_KEY', '~/.ssh/id_rsa')
+# Can be either 'hostname' (from SSH config) or 'user@host'
+beehive_host = os.getenv('BEEHIVE_HOST', 'beehive')
 
 # Define hosts to deploy to
+# Pyinfra will use SSH config file for authentication
 hosts = [beehive_host]
-
-# SSH configuration for hosts
-host_data = {
-    beehive_host: {
-        'ssh_key': ssh_key,
-    }
-}

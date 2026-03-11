@@ -89,13 +89,56 @@ That's it! The banner will now display when you SSH into your Raspberry Pi.
 
 ## Available Commands
 
+### Setup & Deployment
+
 | Command | Description |
 |---------|-------------|
 | `make help` | Show all available commands |
 | `make setup` | Install Python dependencies on your local machine |
-| `make dry-run` | Test deployment without making changes |
+| `make dry-run` | Test banner deployment without making changes |
 | `make deploy` | Deploy banner to Raspberry Pi |
 | `make status` | Run banner remotely and display output |
+
+### First-time / Fresh OS Install
+
+| Command | Description |
+|---------|-------------|
+| `make ssh-bootstrap` | Copy your SSH public key to the Pi and disable password auth (uses password login — run once after a fresh OS install) |
+
+### Tailscale
+
+| Command | Description |
+|---------|-------------|
+| `make tailscale-install` | Install Tailscale and start the daemon on the Pi |
+
+### Pi-hole
+
+| Command | Description |
+|---------|-------------|
+| `make pihole-install` | Install Pi-hole DNS ad blocker on the Pi |
+
+After installing, SSH into the Pi and authenticate manually:
+
+```bash
+# With an auth key (headless):
+sudo tailscale up --authkey=<your-auth-key> --ssh
+
+# Or interactively (follow the login URL):
+sudo tailscale up --ssh
+
+# Verify:
+tailscale status
+```
+
+### Recommended order for a fresh Pi
+
+```bash
+make ssh-bootstrap     # 1. Set up SSH key auth (needs password in .env)
+make deploy            # 2. Deploy the welcome banner
+make tailscale-install # 3. Install Tailscale
+                       # 4. SSH in and run: sudo tailscale up --ssh
+make pihole-install    # 5. Install Pi-hole (interactive — follow the prompts)
+```
 
 ## How It Works
 
@@ -177,6 +220,7 @@ cp .env.example .env
 ### SSH connection fails
 
 - Verify your Pi's IP address: `ping 10.0.0.150`
+- On a fresh OS install, run `make ssh-bootstrap` first to set up key auth
 - Check SSH key is set up: `ssh-copy-id hooke@10.0.0.150`
 - Test manual SSH: `ssh hooke@10.0.0.150`
 
